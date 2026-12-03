@@ -113,6 +113,20 @@ HAVING COUNT(*) > 1;
 | Gold run | 비공개 |
 | SQL 검사 | S00~S16 모두 PASS, fail_count 0 |
 
+## V10 합성 데이터 규모 검증 (`v10/`)
+
+운영 파이프라인과 같은 계산 코드를 더 큰 합성 데이터(300 제품, 1,000 제품 batch)에 돌려 보는 Fabric 노트북입니다. Fabric Git 연동 형식(`*.Notebook/notebook-content.py`)으로 넣었습니다.
+
+| 노트북 | 하는 일 |
+|---|---|
+| `03_v10_files_to_bronze` | 합성 batch 파일을 검사해 Bronze Delta 표로 적재 |
+| `04_v10_bronze_to_silver` | Bronze → Silver 정제·표준화, episode·지표 계산 (`rules.json` sha256을 manifest와 대조) |
+| `05_v10_silver_to_gold` | Silver → Gold 위험 점수·순위·TOP 10·일별 집계 |
+| `06_v10_gold_to_a_publish` | 1,000 제품 Gold 결과를 백엔드의 V10 전용 서버에 게시 |
+| `07_v10_perf_timing` | 1,000 제품 정제~Gold 처리 시간 측정 (아래 결과) |
+
+tenant·workspace·lakehouse ID, Key Vault 주소, 서버 주소는 `<TENANT_ID>` 같은 자리표시자로 바꿔 두었습니다. 자격 증명은 코드에 없고 실행할 때 Key Vault에서 읽습니다.
+
 ## 처리 시간 (V10 합성 데이터, 2026-11-22)
 
 위 실행과는 다른 데이터로 따로 잰 결과입니다.
