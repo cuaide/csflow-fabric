@@ -3,7 +3,7 @@
 서비스에서 내보낸 고객 문의(VOC) 데이터를 Microsoft Fabric에서 Bronze → Silver → Gold 순서로 정리하고,
 Gold 결과를 SQL로 다시 검사하는 파이프라인입니다.
 
-![Fabric 파이프라인 실행 결과](images/pipeline.png)
+![Fabric 파이프라인 실행 결과](Images/pipeline.png)
 
 ## 파이프라인
 
