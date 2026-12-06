@@ -1,95 +1,97 @@
-# CS Flow AI - Fabric 데이터 파이프라인
+# CS Flow AI - Fabric Data Pipeline
 
-서비스에서 내보낸 고객 문의(VOC) 데이터를 Microsoft Fabric에서 Bronze → Silver → Gold 순서로 정리하고,
-Gold 결과를 SQL로 다시 검사하는 파이프라인입니다.
+**English** | [한국어](README.ko.md)
 
-![Fabric 파이프라인 실행 결과](Images/pipeline.png)
+A pipeline that takes customer inquiry (VOC) data exported from the service, organizes it in Microsoft Fabric in Bronze → Silver → Gold order,
+and then re-checks the Gold results with SQL.
 
-## 파이프라인
+![Fabric pipeline run result](Images/pipeline.png)
 
-실행 확인 당시 다섯 단계가 차례로 실행되어 모두 성공했습니다.
+## Pipeline
 
-| 순서 | 활동 | 하는 일 |
+In the verified run, the five stages ran in sequence and all succeeded.
+
+| Step | Activity | What it does |
 |---|---|---|
-| 1 | Copy data | 서비스 Export 파일을 Lakehouse로 복사 |
-| 2 | bronze_to_silver | 원본(Bronze)을 검사해 정제(Silver) 표로 만듦 |
-| 3 | silver_to_gold | Silver로 상품 위험도·일별 VOC 집계(Gold) 계산 |
-| 4 | gold_to_publish | Gold 결과를 게시 단계로 넘김 |
-| 5 | Gold_SQL_Check | Gold 표를 SQL 규칙 17개로 다시 검사 |
+| 1 | Copy data | Copies the service export files into the Lakehouse |
+| 2 | bronze_to_silver | Checks the raw data (Bronze) and builds cleaned (Silver) tables |
+| 3 | silver_to_gold | Computes product risk and daily VOC aggregates (Gold) from Silver |
+| 4 | gold_to_publish | Hands the Gold results over to the publish step |
+| 5 | Gold_SQL_Check | Re-checks the Gold tables with 17 SQL rules |
 
-## 단계별 기준
+## Rules per layer
 
-**Bronze (원본 보관)**
-받은 파일을 바꾸지 않고 그대로 넣습니다. 행마다 `_batch_id`, `_manifest_sha256`, `_source_file`을 붙여 어떤 Export의 어떤 파일에서 왔는지 남깁니다.
+**Bronze (raw storage)**
+Received files are loaded as-is, without changes. Each row gets `_batch_id`, `_manifest_sha256`, and `_source_file`, recording which file of which export it came from.
 
-**Silver (품질 검사)**
-아래 행은 분석에서 빼고 `silver_live_quarantine` 표에 사유와 함께 따로 둡니다.
+**Silver (quality checks)**
+The rows below are excluded from analysis and kept separately, with a reason, in the `silver_live_quarantine` table.
 
-- 가리키는 주문이나 상품이 없는 행
-- 라벨 출처·버전이 정해진 값과 다른 행
-- 주유형(primary_issue)이 정해진 6종 밖인 행
+- Rows that point to an order or product that does not exist
+- Rows whose label source/version differs from the allowed values
+- Rows whose primary issue type (primary_issue) is outside the 6 defined types
   (`DELIVERY_DELAY`, `RETURN_PROCESS`, `REFUND_DELAY`, `DAMAGED`, `PAYMENT_ERROR`, `ACCOUNT_ERROR`)
 
-**Gold (분석 결과)**
-상품별 위험 점수·등급·순위, 일별 VOC 건수, TOP N 표를 만듭니다. 상품이 `ELIGIBLE`(이며, 위험점수는 0~100이고 60 이상은 HIGH, 40 ~ 60 WATCH, 40 미만이면 NORMAL로 처리. 표본이 모자라 점수를 매기지 않은 상품은 `ELIGIBLE`이 아닌 상태로 남기고 점수·순위를 비워 둡니다.
+**Gold (analysis results)**
+Builds per-product risk score, grade, and rank, daily VOC counts, and a TOP N table. For products that are `ELIGIBLE`, the risk score ranges from 0 to 100: 60 or above is HIGH, 40 to below 60 is WATCH, and below 40 is NORMAL. Products not scored because of too few samples stay in a non-`ELIGIBLE` state, with score and rank left empty.
 
-## 점수 산정 조건
+## Scoring conditions
 
-상품마다 아래 순서로 검사하고, 처음 해당하는 상태를 그 상품의 상태로 정합니다. (S: 판매 건수, C: VOC 건수, K: 집계 기간 W 안의 서로 다른 고객 수)
+Each product is checked in the order below, and the first matching state becomes that product's state. (S: number of sales, C: number of VOCs, K: number of distinct customers within the aggregation window W)
 
-| 상태 | 조건 | 처리 |
+| State | Condition | Handling |
 |---|---|---|
-| `DATA_MISSING` | 판매 데이터가 없거나 전체 기간 수집 완료를 확인할 수 없음 | 점수·순위 NULL, 수집 필요 표시. 판매 0건(수집 완료)과 미수집을 구분 |
-| `QUALITY_BLOCKED` | 라벨 미확정, 주문·상품 연결 오류, episode 상태 누락, SQL 불일치 중 하나 | 점수·순위 보류, 사유와 제외 건수 공개. 판매·VOC 입력 기간 완전성 검사 필수 |
-| `LOW_SAMPLE` | S<30, C<5, K<3 중 하나 | 점수·순위 NULL, 관찰 필요 목록. VOC 0건 상품은 "불만 없음"으로 표시하되 순위 제외 |
-| `ELIGIBLE` | 위 상태에 해당 없음 (S≥30, C≥5, K≥3) | 점수 계산. 60 이상 HIGH, 40 이상 60 미만 WATCH, 40 미만 NORMAL (초기 기준) |
+| `DATA_MISSING` | No sales data, or collection for the full period cannot be confirmed | Score/rank NULL, marked as needing collection. Distinguishes 0 sales (collection complete) from not collected |
+| `QUALITY_BLOCKED` | Any of: unconfirmed labels, order/product link errors, missing episode status, SQL mismatch | Score/rank withheld; reason and excluded count disclosed. Completeness check of the sales/VOC input period is mandatory |
+| `LOW_SAMPLE` | Any of S<30, C<5, K<3 | Score/rank NULL, put on a watch list. Products with 0 VOCs are shown as "no complaints" but excluded from ranking |
+| `ELIGIBLE` | None of the above (S≥30, C≥5, K≥3) | Score computed. 60 or above HIGH, 40 to below 60 WATCH, below 40 NORMAL (initial thresholds) |
 
-TOP N은 scope별 ELIGIBLE 상품 중 상위 min(10, 유효 상품 수)개입니다. 10개가 안 돼도 부적격 상품으로 채우지 않으며, HIGH 상품이 10개를 넘으면 전체 HIGH 상품 수를 따로 표시합니다.
+TOP N is the top min(10, number of eligible products) among ELIGIBLE products per scope. If there are fewer than 10, it is not filled with ineligible products, and if more than 10 products are HIGH, the total number of HIGH products is shown separately.
 
-## 실행마다 출처를 따라갈 수 있게
+## Tracing the source of every run
 
-Gold 한 행에서 시작해 원본 Export까지 거꾸로 찾아갈 수 있습니다.
+Starting from a single Gold row, you can trace back to the original export.
 
 ```
-Gold 행        _run_id, _silver_run_id, _batch_id, _manifest_sha256, _data_origin
+Gold row          _run_id, _silver_run_id, _batch_id, _manifest_sha256, _data_origin
    ↓ _silver_run_id
-Silver 실행    silver_sfx_live_runs (_run_id, _batch_id, _manifest_sha256)
-   ↓ _batch_id (분석 입력 batch)
-분석 입력      bronze_sfx_live_manifests.manifest_json
-               → export_batch_id, export_manifest_sha256, sidecar_sha256
+Silver run        silver_sfx_live_runs (_run_id, _batch_id, _manifest_sha256)
+   ↓ _batch_id (analysis input batch)
+Analysis input    bronze_sfx_live_manifests.manifest_json
+                  → export_batch_id, export_manifest_sha256, sidecar_sha256
    ↓ export_batch_id
-원본 Export    bronze_v6l_* (_batch_id, _manifest_sha256, _source_file)
+Original export   bronze_v6l_* (_batch_id, _manifest_sha256, _source_file)
 ```
 
-지름길로 `gold_sfx_live_sql_check` 표 한 줄에 `gold_run_id`와 `export_batch_id`가 같이 들어 있습니다.
+As a shortcut, a single row of the `gold_sfx_live_sql_check` table holds both `gold_run_id` and `export_batch_id`.
 
-같은 입력과 같은 코드면 같은 결과가 나오도록 했고, Fabric과 로컬에서 돌린 결과가 같은지 비교했습니다.
+The pipeline is designed so that the same input and the same code give the same result, and results from Fabric and from a local run were compared to confirm they match.
 
-## Gold SQL 검사 (S00~S16)
+## Gold SQL checks (S00–S16)
 
-Gold SQL 검사는 다음 17개 규칙으로 구성됩니다.
+The Gold SQL check consists of the following 17 rules.
 
-| 번호 | 확인 내용 |
+| ID | What it checks |
 |---|---|
-| S00 | 독립 계산기로 다시 계산한 값과 Gold 5개 표가 모두 일치 |
-| S01 | 위험표 키(scope·상품) 중복 없음 |
-| S02 | ELIGIBLE이 아닌 행에 점수·순위·등급 없음 |
-| S03 | ELIGIBLE인 행은 점수가 0~100이고 순위·등급이 있음 |
-| S04 | 등급이 점수 기준과 맞음 (60 이상 HIGH, 40 이상 WATCH) |
-| S05 | 같은 scope 안에서 순위 중복 없음 |
-| S06 | 순위가 1부터 빈틈없이 이어짐 |
-| S07 | 정렬 기준(점수 내림차순, 같으면 C 내림차순) 지킴 |
-| S08 | 지표 관계 (N≤S, U≤C, M≤C) 지킴 |
-| S09 | 점수 = 5요소 기여도 합 (차이 0.000001 이하) |
-| S10 | TOP N 표가 위험표 순위 10위 이내와 같음 |
-| S11 | 일별 표 키(scope·상품·날짜·주유형) 중복 없음 |
-| S12 | 일별 건수에 음수 없고, 미해결이 전체보다 크지 않음 |
-| S13 | 일별 표에만 있는 scope·상품 없음 |
-| S14 | scope·상품별 일별 합이 위험표의 C와 같음 |
-| S15 | 실행 기록(runs)에 이 run이 완료로 한 줄 있음 |
-| S16 | Gold 표에 고객·티켓 식별자 열이 들어가지 않음 |
+| S00 | All 5 Gold tables match values recomputed by an independent calculator |
+| S01 | No duplicate keys (scope, product) in the risk table |
+| S02 | Non-ELIGIBLE rows have no score, rank, or grade |
+| S03 | ELIGIBLE rows have a score between 0 and 100 and have a rank and grade |
+| S04 | Grade matches the score thresholds (60 or above HIGH, 40 or above WATCH) |
+| S05 | No duplicate ranks within the same scope |
+| S06 | Ranks run from 1 with no gaps |
+| S07 | Sort order is respected (score descending, ties broken by C descending) |
+| S08 | Metric relations hold (N≤S, U≤C, M≤C) |
+| S09 | Score = sum of the 5 component contributions (difference ≤ 0.000001) |
+| S10 | TOP N table matches ranks 1–10 of the risk table |
+| S11 | No duplicate keys (scope, product, date, primary issue) in the daily table |
+| S12 | No negative daily counts, and unresolved never exceeds total |
+| S13 | No scope/product that exists only in the daily table |
+| S14 | Sum of daily counts per scope/product equals C in the risk table |
+| S15 | The run log (runs) has exactly one completed row for this run |
+| S16 | No customer or ticket identifier columns in the Gold tables |
 
-검사 쿼리는 규칙을 어긴 행을 찾는 방식이라 결과가 0행이면 통과입니다. 예를 들어 키 중복 검사는 아래와 같습니다.
+Each check query looks for rows that break the rule, so a result of 0 rows means pass. For example, the duplicate-key check looks like this:
 
 ```sql
 SELECT _run_id, scope_key, product_ref, COUNT(*) AS n
@@ -98,41 +100,41 @@ GROUP BY _run_id, scope_key, product_ref
 HAVING COUNT(*) > 1;
 ```
 
-검사가 실제로 잡아내는지도 확인했습니다. 순위 1위를 일부러 HIGH로 바꾼 쿼리를 S04 조건에 넣으면 점수 38.5인 상품 1행이 위반으로 나옵니다.
+We also confirmed that the checks actually catch violations. Feeding the S04 condition a query in which the rank-1 product was deliberately changed to HIGH returns 1 violating row, a product with a score of 38.5.
 
-## 실행 결과
+## Run results
 
-아래 실행 정보 중 운영 식별자와 정확한 시각은 공개하지 않습니다.
+Operational identifiers and exact timestamps from the run below are not disclosed.
 
-| 항목 | 값 |
+| Item | Value |
 |---|---|
-| 출처 확인 | VERIFIED |
-| 기준시각 T | 비공개 |
-| 분석 시각 | 비공개 |
-| Export batch | 비공개 |
-| Gold run | 비공개 |
-| SQL 검사 | S00~S16 모두 PASS, fail_count 0 |
+| Provenance check | VERIFIED |
+| Reference time T | Not disclosed |
+| Analysis time | Not disclosed |
+| Export batch | Not disclosed |
+| Gold run | Not disclosed |
+| SQL checks | S00–S16 all PASS, fail_count 0 |
 
-## V10 합성 데이터 규모 검증 (`v10/`)
+## V10 synthetic data scale validation (`v10/`)
 
-운영 파이프라인과 같은 계산 코드를 더 큰 합성 데이터(300 제품, 1,000 제품 batch)에 돌려 보는 Fabric 노트북입니다. Fabric Git 연동 형식(`*.Notebook/notebook-content.py`)으로 넣었습니다.
+Fabric notebooks that run the same computation code as the production pipeline on larger synthetic data (300-product and 1,000-product batches). They are stored in the Fabric Git integration format (`*.Notebook/notebook-content.py`).
 
-| 노트북 | 하는 일 |
+| Notebook | What it does |
 |---|---|
-| `03_v10_files_to_bronze` | 합성 batch 파일을 검사해 Bronze Delta 표로 적재 |
-| `04_v10_bronze_to_silver` | Bronze → Silver 정제·표준화, episode·지표 계산 (`rules.json` sha256을 manifest와 대조) |
-| `05_v10_silver_to_gold` | Silver → Gold 위험 점수·순위·TOP 10·일별 집계 |
-| `06_v10_gold_to_a_publish` | 1,000 제품 Gold 결과를 백엔드의 V10 전용 서버에 게시 |
-| `07_v10_perf_timing` | 1,000 제품 정제~Gold 처리 시간 측정 (아래 결과) |
+| `03_v10_files_to_bronze` | Validates the synthetic batch files and loads them into Bronze Delta tables |
+| `04_v10_bronze_to_silver` | Bronze → Silver cleaning and standardization, episode and metric computation (checks the `rules.json` sha256 against the manifest) |
+| `05_v10_silver_to_gold` | Silver → Gold risk score, rank, TOP 10, and daily aggregates |
+| `06_v10_gold_to_a_publish` | Publishes the 1,000-product Gold results to the backend's V10-only server |
+| `07_v10_perf_timing` | Measures Silver-to-Gold processing time for 1,000 products (results below) |
 
-tenant·workspace·lakehouse ID, Key Vault 주소, 서버 주소는 `<TENANT_ID>` 같은 자리표시자로 바꿔 두었습니다. 자격 증명은 코드에 없고 실행할 때 Key Vault에서 읽습니다.
+Tenant, workspace, and lakehouse IDs, the Key Vault address, and the server address are replaced with placeholders such as `<TENANT_ID>`. No credentials are in the code; they are read from Key Vault at run time.
 
-## 처리 시간 (V10 합성 데이터, 2026-11-22)
+## Processing time (V10 synthetic data, 2026-11-22)
 
-위 실행과는 다른 데이터로 따로 잰 결과입니다.
+Measured separately, on different data from the run above.
 
-- 범위: 정제(Silver)부터 Gold까지
-- 데이터: 합성 상품 1,000개, 272,823행
-- 환경: Fabric 용량(SKU 비공개), 병렬도 8
-- 결과: 워밍업 뒤 3회 175.3 / 166.2 / 169.2초, **중앙값 169.2초** (첫 실행 175.2초는 판정에서 제외)
-- 기준: 중앙값 600초 이하, 각 회 1,200초 이하 → PASS (4회 전체 18.4분)
+- Scope: from cleaning (Silver) through Gold
+- Data: 1,000 synthetic products, 272,823 rows
+- Environment: Fabric capacity (SKU not disclosed), parallelism 8
+- Result: 3 runs after warm-up at 175.3 / 166.2 / 169.2 s, **median 169.2 s** (the first run, 175.2 s, was excluded from the verdict)
+- Criteria: median ≤ 600 s and each run ≤ 1,200 s → PASS (18.4 min for all 4 runs)
