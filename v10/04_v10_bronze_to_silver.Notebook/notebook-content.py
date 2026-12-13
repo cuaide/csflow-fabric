@@ -35,7 +35,7 @@
 
 # PARAMETERS CELL ********************
 
-batch_id = "09d73c25-63bb-4353-920e-c6ce0df08496"   # 300 제품. 1,000 제품은 "59c5a480-16a6-4c38-9a3f-a960276bb07a"
+batch_id = "09d73c25-63bb-4353-920e-c6ce0df08496"
 workspace_name = "cs-flow"
 lakehouse_name = "csflow_lake01"
 schema_name = "dbo"
@@ -58,7 +58,7 @@ output_prefix = "silver_sfx_v10_"
 # CELL ********************
 
 V10_BATCHES = {'09d73c25-63bb-4353-920e-c6ce0df08496': '300',
- '59c5a480-16a6-4c38-9a3f-a960276bb07a': '1000'}   # batch_id -> 제품 수
+ '59c5a480-16a6-4c38-9a3f-a960276bb07a': '1000'}
 assert batch_id in V10_BATCHES, "V10 batch가 아님: " + batch_id
 dataset = V10_BATCHES[batch_id]
 print("V10", dataset, "제품 batch", batch_id)
@@ -136,7 +136,6 @@ computation_contract = {'band': 'rounded score >=60 HIGH; >=40 WATCH; else NORMA
 computation_sha256 = 'f0b877bbc594b9a1386f28d4c1ad651004b2f02146a5ce268f5b62e57ee47c2a'
 schema_sha256 = '6410b6fa91c19e45e5be1a5164a97704f05d9fcbaa50b2bb55a8f319969e6087'
 rule_hash = '5e635198ff7f7ed36d15fe0d1892a6273ecd85bdadb599a1bfdd3d5373839816'
-# rules.json 원문 그대로 (바이트가 같아야 sha256이 rule_hash와 맞습니다)
 rules_json = (
     '{"W_utc":["2026-11-08T15:00:00+00:00","2026-11-15T15:00:00Z"],"Wprev_utc":["2026-11-01T15:00:00+'
     '00:00","2026-11-08T15:00:00+00:00"],"boundaries":"Asia/Seoul midnight; [start,end); inputs retai'
@@ -174,11 +173,6 @@ schema_contract = {"tables": []}
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### products
-
-
 # CELL ********************
 
 schema_contract["tables"].append({'table': 'products',
@@ -198,11 +192,6 @@ schema_contract["tables"].append({'table': 'products',
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### customers
-
-
 # CELL ********************
 
 schema_contract["tables"].append({'table': 'customers',
@@ -218,11 +207,6 @@ schema_contract["tables"].append({'table': 'customers',
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### teams
-
 
 # CELL ********************
 
@@ -241,11 +225,6 @@ schema_contract["tables"].append({'table': 'teams',
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### scopes
-
-
 # CELL ********************
 
 schema_contract["tables"].append({'table': 'scopes',
@@ -262,11 +241,6 @@ schema_contract["tables"].append({'table': 'scopes',
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### orders
-
 
 # CELL ********************
 
@@ -292,11 +266,6 @@ schema_contract["tables"].append({'table': 'orders',
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### tickets
-
 
 # CELL ********************
 
@@ -331,11 +300,6 @@ schema_contract["tables"].append({'table': 'tickets',
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### customer_messages
-
-
 # CELL ********************
 
 schema_contract["tables"].append({'table': 'customer_messages',
@@ -356,11 +320,6 @@ schema_contract["tables"].append({'table': 'customer_messages',
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### complaint_contacts
-
 
 # CELL ********************
 
@@ -407,11 +366,6 @@ schema_contract["tables"].append({'table': 'complaint_contacts',
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### followup_actions
-
-
 # CELL ********************
 
 schema_contract["tables"].append({'table': 'followup_actions',
@@ -448,11 +402,6 @@ schema_contract["tables"].append({'table': 'followup_actions',
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### coverage
-
-
 # CELL ********************
 
 schema_contract["tables"].append({'table': 'coverage',
@@ -478,12 +427,6 @@ schema_contract["tables"].append({'table': 'coverage',
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### 내장 계약 자체의 hash
-# 위 계약을 노트북에서 고치면 아래 hash와 어긋나 실행이 멈춥니다.
-
-
 # CELL ********************
 
 embedded_schema_sha256 = '14a44bac8c89c75fae3d74d772e878b6d3f3dea7e9e906d83098de40ffe60bcf'
@@ -500,11 +443,6 @@ embedded_computation_sha256 = '3bc42343fb427d3b4329ce1698f9204ad8f3703809cbbd329
 # MARKDOWN ********************
 
 # ## 4. 공통 검사 함수 정의
-
-
-# MARKDOWN ********************
-
-# ### sfx_bronze: 공통 라이브러리와 상수
 
 
 # CELL ********************
@@ -526,12 +464,6 @@ sfxb_V10_PURPOSE = 'SYNTHETIC_V10_SCALE_OFFLINE_VALIDATION'
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxb_sha
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
-
 # CELL ********************
 
 def sfxb_sha(raw):
@@ -544,12 +476,6 @@ def sfxb_sha(raw):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxb_canonical
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
 
 # CELL ********************
 
@@ -569,12 +495,6 @@ def sfxb_canonical(value):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxb_embedded_digest
-# 내장 계약 객체의 정규화 JSON hash입니다.
-
-
 # CELL ********************
 
 def sfxb_embedded_digest(value):
@@ -588,12 +508,6 @@ def sfxb_embedded_digest(value):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxb_check_embedded
-# 내장 계약 객체를 다시 hash해 노트북에서 손댄 계약을 잡아냅니다(원본 바이트 hash와 별개).
-
 
 # CELL ********************
 
@@ -612,12 +526,6 @@ def sfxb_check_embedded(value, digest, name):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxb_qualified_table
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
-
 # CELL ********************
 
 def sfxb_qualified_table(table, namespace=sfxb_DEFAULT_NAMESPACE):
@@ -635,12 +543,6 @@ def sfxb_qualified_table(table, namespace=sfxb_DEFAULT_NAMESPACE):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxb_strict_json
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
 
 # CELL ********************
 
@@ -665,12 +567,6 @@ def sfxb_strict_json(raw):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxb_check_wire
-# 원천 값의 wire 타입·NULL 허용을 변환 없이 검사합니다.
-
 
 # CELL ********************
 
@@ -709,12 +605,6 @@ def sfxb_check_wire(value, field):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxb_manifest_view
-# V10 manifest와 rules.json에 나뉘어 있는 값(batch_id, 판매·접촉 구간, 라벨, 범위)을 fixed20과 같은 이름으로 모읍니다. 값을 옮기기만 하고 계산하거나 채우지 않습니다.
-
-
 # CELL ********************
 
 def sfxb_manifest_view(manifest, rules):
@@ -742,12 +632,6 @@ def sfxb_manifest_view(manifest, rules):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxb_spark_schema
-# 계약의 wire 타입을 명시적 Spark 스키마로 바꿉니다.
-
 
 # CELL ********************
 
@@ -777,11 +661,6 @@ def sfxb_spark_schema(spec, extra=()):
 # ## 5. Silver 정제·episode·metrics 함수 정의
 
 
-# MARKDOWN ********************
-
-# ### sfx_silver: 공통 라이브러리와 상수
-
-
 # CELL ********************
 
 import json as sfxs_json
@@ -807,12 +686,6 @@ sfxs_UNRESOLVED_FOLLOWUP = ('OPEN', 'IN_PROGRESS')
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxs_utc
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
-
 # CELL ********************
 
 def sfxs_utc(value):
@@ -830,12 +703,6 @@ def sfxs_utc(value):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxs_iso
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
-
 # CELL ********************
 
 def sfxs_iso(value):
@@ -849,12 +716,6 @@ def sfxs_iso(value):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxs_windows
-# A의 KST 날짜 자정에서 T/W/Wprev/H를 구하고 UTC로 반환합니다.
-
 
 # CELL ********************
 
@@ -885,12 +746,6 @@ def sfxs_windows(source_as_of):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxs_in_window
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
-
 # CELL ********************
 
 def sfxs_in_window(value, bounds):
@@ -903,12 +758,6 @@ def sfxs_in_window(value, bounds):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxs_check_windows
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
 
 # CELL ********************
 
@@ -930,12 +779,6 @@ def sfxs_check_windows(bounds, manifest, computation):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxs_type_rows
-# UTC Timestamp·Decimal(2자리) 변환, 실패 행은 격리합니다.
-
 
 # CELL ********************
 
@@ -974,12 +817,6 @@ def sfxs_type_rows(tables, reject):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxs_filter_references
-# 참조 무결성 검사: 원천 행 격리에 따른 하위 참조 누락까지 반복 확인합니다.
-
-
 # CELL ********************
 
 def sfxs_filter_references(tables, out, reject):
@@ -1014,12 +851,6 @@ def sfxs_filter_references(tables, out, reject):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxs_conform_orders
-# 주문 시각 검증과 H 구간 PAID·비취소 판매 cohort(상품별 전역)를 표시합니다.
-
-
 # CELL ********************
 
 def sfxs_conform_orders(out, bounds, reject):
@@ -1045,12 +876,6 @@ def sfxs_conform_orders(out, bounds, reject):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxs_conform_tickets
-# 티켓-주문 고객/상품 복합 대조와 합성 라벨 계보(synthetic_truth_v1)를 확인합니다.
-
 
 # CELL ********************
 
@@ -1088,12 +913,6 @@ def sfxs_conform_tickets(out, labels, reject):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxs_conform_contacts
-# 접촉→메시지는 message_ref로만 JOIN하고 시각·티켓 소유권 일치를 확인합니다.
-
 
 # CELL ********************
 
@@ -1136,12 +955,6 @@ def sfxs_conform_contacts(out, bounds, reject):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxs_build_episodes
-# 고객/상품/주문/주유형 키, 첫 접촉 +7일 미만 고정 anchor episode. 미해결은 티켓 상태와 차단 후속으로 판정합니다.
-
 
 # CELL ********************
 
@@ -1198,12 +1011,6 @@ def sfxs_build_episodes(contacts, out, bounds):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxs_product_quality
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
-
 # CELL ********************
 
 def sfxs_product_quality(products, coverage, attributions, input_tickets):
@@ -1240,12 +1047,6 @@ def sfxs_product_quality(products, coverage, attributions, input_tickets):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxs_build_metrics
-# scope×상품 C/P/S/N/M/U/K. scope끼리 합산하지 않고 S는 팀과 무관한 상품별 전역 값입니다.
-
 
 # CELL ********************
 
@@ -1299,12 +1100,6 @@ def sfxs_build_metrics(episodes, out, quality):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxs_transform
-# 계산 단계를 순서대로 호출합니다. 결과는 항상 production_promotion=BLOCKED입니다.
-
 
 # CELL ********************
 
@@ -1370,12 +1165,6 @@ def sfxs_transform(prepared):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxs_result_rows
-# 비교 계약 형태로 행을 만듭니다. Decimal은 지수 표기 없는 문자열입니다.
-
-
 # CELL ********************
 
 def sfxs_result_rows(result):
@@ -1409,12 +1198,6 @@ def sfxs_result_rows(result):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxs_read_bronze
-# COMPLETE인 bronze_sfx_v10_만 읽고 manifest·내장 계약·rules.json hash, 행수, 타입, PK를 재확인합니다.
-
 
 # CELL ********************
 
@@ -1502,12 +1285,6 @@ def sfxs_read_bronze(spark,
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxs_ingest
-# run(또는 batch) 단위 불변 Delta 저장 함수 정의입니다. 저장 → readback → COMPLETE 표시 순서입니다.
-
 
 # CELL ********************
 
@@ -1833,7 +1610,7 @@ print("PASS: silver_sfx_v10", result["episode_count"], "episodes,", result["metr
 try:
     notebookutils.notebook.exit(result["run_id"])
 except NameError:
-    pass  # 로컬 실행
+    pass
 
 
 # METADATA ********************

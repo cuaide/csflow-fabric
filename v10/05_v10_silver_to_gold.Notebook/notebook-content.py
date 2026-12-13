@@ -36,14 +36,14 @@
 
 # PARAMETERS CELL ********************
 
-batch_id = "09d73c25-63bb-4353-920e-c6ce0df08496"   # 300 제품. 1,000 제품은 "59c5a480-16a6-4c38-9a3f-a960276bb07a"
+batch_id = "09d73c25-63bb-4353-920e-c6ce0df08496"
 workspace_name = "cs-flow"
 lakehouse_name = "csflow_lake01"
 schema_name = "dbo"
 silver_prefix = "silver_sfx_v10_"
 output_prefix = "gold_sfx_v10_"
 silver_run_id = ""
-export_results = True   # 비교용 5개 파일 + result-context.json 내보내기
+export_results = True
 
 
 # METADATA ********************
@@ -60,7 +60,7 @@ export_results = True   # 비교용 5개 파일 + result-context.json 내보내�
 
 # CELL ********************
 
-V10_BATCHES = {'09d73c25-63bb-4353-920e-c6ce0df08496': '300','59c5a480-16a6-4c38-9a3f-a960276bb07a': '1000'}   # batch_id -> 제품 수
+V10_BATCHES = {'09d73c25-63bb-4353-920e-c6ce0df08496': '300','59c5a480-16a6-4c38-9a3f-a960276bb07a': '1000'}
 assert batch_id in V10_BATCHES, "V10 batch가 아님: " + batch_id
 dataset = V10_BATCHES[batch_id]
 print("V10", dataset, "제품 batch", batch_id)
@@ -136,7 +136,6 @@ computation_contract = {'band': 'rounded score >=60 HIGH; >=40 WATCH; else NORMA
                  'contacts_check': ['2026-10-25T15:00:00+00:00', '2026-11-15T15:00:00Z']}}
 computation_sha256 = 'f0b877bbc594b9a1386f28d4c1ad651004b2f02146a5ce268f5b62e57ee47c2a'
 embedded_computation_sha256 = '3bc42343fb427d3b4329ce1698f9204ad8f3703809cbbd329312dc4af008cb74'
-# A 비교 도구가 요구하는 result-context (batch_id는 위 설정값)
 result_context = dict({'comparison_contract_sha256': '398295f3b669963323d65c13ce692e69a30e9ed87a8c5fa136747bf58d42278f',
  'input_role': 'analysis_input_only',
  'rule_hash': '5e635198ff7f7ed36d15fe0d1892a6273ecd85bdadb599a1bfdd3d5373839816',
@@ -155,11 +154,6 @@ result_context = dict({'comparison_contract_sha256': '398295f3b669963323d65c13ce
 # ## 4. 공통 함수 정의
 
 
-# MARKDOWN ********************
-
-# ### sfx_bronze: 공통 라이브러리와 상수
-
-
 # CELL ********************
 
 import hashlib as sfxb_hashlib
@@ -175,12 +169,6 @@ sfxb_DEFAULT_NAMESPACE = ('cs-flow', 'csflow_lake01', 'dbo')
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxb_sha
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
-
 # CELL ********************
 
 def sfxb_sha(raw):
@@ -193,12 +181,6 @@ def sfxb_sha(raw):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxb_canonical
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
 
 # CELL ********************
 
@@ -213,12 +195,6 @@ def sfxb_canonical(value):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxb_embedded_digest
-# 내장 계약 객체의 정규화 JSON hash입니다.
-
-
 # CELL ********************
 
 def sfxb_embedded_digest(value):
@@ -232,12 +208,6 @@ def sfxb_embedded_digest(value):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxb_check_embedded
-# 내장 계약 객체를 다시 hash해 노트북에서 손댄 계약을 잡아냅니다(원본 바이트 hash와 별개).
-
 
 # CELL ********************
 
@@ -255,12 +225,6 @@ def sfxb_check_embedded(value, digest, name):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxb_qualified_table
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
 
 # CELL ********************
 
@@ -283,11 +247,6 @@ def sfxb_qualified_table(table, namespace=sfxb_DEFAULT_NAMESPACE):
 # MARKDOWN ********************
 
 # ## 5. Gold 계산 함수 정의
-
-
-# MARKDOWN ********************
-
-# ### gold_sfx: 공통 라이브러리와 상수
 
 
 # CELL ********************
@@ -331,12 +290,6 @@ sfxg_EXPECTED_STATUS = ['not sales_complete => DATA_MISSING',
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxg_check_contract
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
-
 # CELL ********************
 
 def sfxg_check_contract(computation):
@@ -363,12 +316,6 @@ def sfxg_check_contract(computation):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxg_q18
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
-
 # CELL ********************
 
 def sfxg_q18(value):
@@ -381,12 +328,6 @@ def sfxg_q18(value):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxg_normalized_components
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
 
 # CELL ********************
 
@@ -410,12 +351,6 @@ def sfxg_normalized_components(c, p, s, n, m, u):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxg_data_status
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
-
 # CELL ********************
 
 def sfxg_data_status(row):
@@ -435,12 +370,6 @@ def sfxg_data_status(row):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxg_band
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
-
 # CELL ********************
 
 def sfxg_band(score):
@@ -453,12 +382,6 @@ def sfxg_band(score):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxg_check_product_ids
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
 
 # CELL ********************
 
@@ -478,12 +401,6 @@ def sfxg_check_product_ids(product_ids, products):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxg_build_risk
-# scope×상품 위험 행의 기여도·점수·순위·band를 만듭니다. V10 동점 순서는 계약대로 products.source_sort_key 오름차순입니다.
-
 
 # CELL ********************
 
@@ -558,12 +475,6 @@ def sfxg_build_risk(metrics, products, weights, product_ids=None, tie_break=sfxg
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxg_build_top_n
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
-
 # CELL ********************
 
 def sfxg_build_top_n(risk):
@@ -576,12 +487,6 @@ def sfxg_build_top_n(risk):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxg_build_daily
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
 
 # CELL ********************
 
@@ -609,12 +514,6 @@ def sfxg_build_daily(episodes, scopes):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxg_check_gold
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
 
 # CELL ********************
 
@@ -693,12 +592,6 @@ def sfxg_check_gold(risk, top_n, daily, metrics):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxg_transform
-# 계산 단계를 순서대로 호출합니다. 결과는 항상 production_promotion=BLOCKED입니다.
-
-
 # CELL ********************
 
 def sfxg_transform(metrics, episodes, products, scopes, computation, product_ids=None):
@@ -735,12 +628,6 @@ def sfxg_transform(metrics, episodes, products, scopes, computation, product_ids
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxg_plain
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
-
 # CELL ********************
 
 def sfxg_plain(value):
@@ -754,12 +641,6 @@ def sfxg_plain(value):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxg_result_rows
-# 비교 계약 형태로 행을 만듭니다. Decimal은 지수 표기 없는 문자열입니다.
-
 
 # CELL ********************
 
@@ -777,12 +658,6 @@ def sfxg_result_rows(result):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxg_read_silver
-# COMPLETE인 silver_sfx_v10 run 하나만 읽습니다. run이 여러 개면 silver_run_id를 지정해야 합니다.
-
 
 # CELL ********************
 
@@ -829,12 +704,6 @@ def sfxg_read_silver(spark,batch_id,silver_run_id=None,silver_prefix='silver_sfx
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxg_read_gold
-# 저장된 Gold run을 Delta에서 다시 읽습니다(내보내기용).
-
-
 # CELL ********************
 
 def sfxg_read_gold(spark, run_id, prefix='gold_sfx_', namespace=sfxg_DEFAULT_NAMESPACE):
@@ -856,12 +725,6 @@ def sfxg_read_gold(spark, run_id, prefix='gold_sfx_', namespace=sfxg_DEFAULT_NAM
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxg_ingest
-# run(또는 batch) 단위 불변 Delta 저장 함수 정의입니다. 저장 → readback → COMPLETE 표시 순서입니다.
-
 
 # CELL ********************
 
@@ -1041,7 +904,6 @@ if export_results:
     def silver_rows(name, columns):
         frame = spark.table(sfxb_qualified_table(silver_prefix + name, table_namespace)).where(F.col("_run_id") == silver_run)
         return [r.asDict(recursive=True) for r in frame.select(*columns).collect()]
-    # start_at은 UTC 문자열로 바로 만들어 드라이버 시간대의 영향을 받지 않게 합니다.
     episodes = [dict(e, ticket_refs=sorted(e["ticket_refs"]), contact_refs=sorted(e["contact_refs"]))
                 for e in silver_rows("complaint_episodes", [
                     "customer_ref", "product_ref", "order_ref", "first_team_ref", "primary_issue",
@@ -1079,7 +941,7 @@ else:
 try:
     notebookutils.notebook.exit(result["run_id"])
 except NameError:
-    pass  # 로컬 실행
+    pass
 
 
 # METADATA ********************

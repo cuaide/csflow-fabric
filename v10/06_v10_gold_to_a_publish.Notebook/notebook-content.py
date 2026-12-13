@@ -38,7 +38,7 @@
 
 # CELL ********************
 
-publish_dir = "/lakehouse/default/Files/results/synthetic_v10_publish/1000"   # submission.json, verification.json을 올린 곳
+publish_dir = "/lakehouse/default/Files/results/synthetic_v10_publish/1000"
 tools_zip = "/lakehouse/default/Files/tools/csflow_a_v10_publish_tools.zip"
 workspace_name = "cs-flow"
 lakehouse_name = "csflow_lake01"
@@ -46,7 +46,6 @@ expected_tenant = "<TENANT_ID>"
 expected_object_id = "<PUBLISHER_OBJECT_ID>"
 publish = True
 
-# 바꾸지 않는 값 (A 매핑 v2, V10 1,000)
 SOURCE_BATCH_ID = "59c5a480-16a6-4c38-9a3f-a960276bb07a"
 MAPPING_SHA256 = "58820b5d87dbc3786d477a8db9a6d2753316378631e527c16d95bf47b6ccafdd"
 EXPECTED_CHUNKS = 53

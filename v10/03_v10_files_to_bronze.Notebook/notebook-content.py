@@ -52,7 +52,7 @@ print(notebookutils.fs.ls("Files/raw/synthetic_v10/300/delivery")[:3])
 
 # PARAMETERS CELL ********************
 
-batch_id = "09d73c25-63bb-4353-920e-c6ce0df08496"   # 300 제품. 1,000 제품은 "59c5a480-16a6-4c38-9a3f-a960276bb07a"
+batch_id = "09d73c25-63bb-4353-920e-c6ce0df08496"
 workspace_name = "cs-flow"
 lakehouse_name = "csflow_lake01"
 schema_name = "dbo"
@@ -75,7 +75,7 @@ output_prefix = "bronze_sfx_v10_"
 # CELL ********************
 
 V10_BATCHES = {'09d73c25-63bb-4353-920e-c6ce0df08496': '300',
- '59c5a480-16a6-4c38-9a3f-a960276bb07a': '1000'}   # batch_id -> 제품 수
+ '59c5a480-16a6-4c38-9a3f-a960276bb07a': '1000'}
 assert batch_id in V10_BATCHES, "V10 batch가 아님: " + batch_id
 dataset = V10_BATCHES[batch_id]
 print("V10", dataset, "제품 batch", batch_id)
@@ -91,11 +91,6 @@ print("V10", dataset, "제품 batch", batch_id)
 # MARKDOWN ********************
 
 # ## 3. 원천 검증·적재 함수 정의
-
-
-# MARKDOWN ********************
-
-# ### sfx_bronze: 공통 라이브러리와 상수
 
 
 # CELL ********************
@@ -124,12 +119,6 @@ sfxb_V10_MAX_ROWS = 400000
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxb_sha
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
-
 # CELL ********************
 
 def sfxb_sha(raw):
@@ -142,12 +131,6 @@ def sfxb_sha(raw):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxb_canonical
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
 
 # CELL ********************
 
@@ -167,12 +150,6 @@ def sfxb_canonical(value):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxb_qualified_table
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
-
 # CELL ********************
 
 def sfxb_qualified_table(table, namespace=sfxb_DEFAULT_NAMESPACE):
@@ -190,12 +167,6 @@ def sfxb_qualified_table(table, namespace=sfxb_DEFAULT_NAMESPACE):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxb_strict_json
-# 함수 정의 셀입니다. 실제 실행은 아래의 실행 구역에서 진행합니다.
-
 
 # CELL ********************
 
@@ -220,12 +191,6 @@ def sfxb_strict_json(raw):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxb_open_reader
-# ZIP 또는 Lakehouse Files 폴더에서 이름을 지정한 파일만 읽습니다.
-
 
 # CELL ********************
 
@@ -258,12 +223,6 @@ def sfxb_open_reader(source):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxb_check_wire
-# 원천 값의 wire 타입·NULL 허용을 변환 없이 검사합니다.
-
 
 # CELL ********************
 
@@ -302,12 +261,6 @@ def sfxb_check_wire(value, field):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxb_parse_table
-# JSONL 한 파일을 엄격하게 읽습니다: 필드 집합, wire 타입(변환 없음), PK 중복, 선언 행수.
-
-
 # CELL ********************
 
 def sfxb_parse_table(raw, path, spec, expected_counts):
@@ -343,12 +296,6 @@ def sfxb_parse_table(raw, path, spec, expected_counts):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxb_manifest_view
-# V10 manifest와 rules.json에 나뉘어 있는 값(batch_id, 판매·접촉 구간, 라벨, 범위)을 fixed20과 같은 이름으로 모읍니다. 값을 옮기기만 하고 계산하거나 채우지 않습니다.
-
-
 # CELL ********************
 
 def sfxb_manifest_view(manifest, rules):
@@ -376,12 +323,6 @@ def sfxb_manifest_view(manifest, rules):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxb_prepare_v10
-# V10 폴더에서 manifest.input_files의 inputs 10개와 통제 계약만 읽어 hash·행수·필드·타입·PK를 검증합니다. expectations/는 열지 않습니다. load-plan이 없으므로 manifest 목록과 schema의 입력 목록이 같아야 합니다.
-
 
 # CELL ********************
 
@@ -460,12 +401,6 @@ def sfxb_prepare_v10(source):
 # META   "language_group": "synapse_pyspark"
 # META }
 
-# MARKDOWN ********************
-
-# ### sfxb_spark_schema
-# 계약의 wire 타입을 명시적 Spark 스키마로 바꿉니다.
-
-
 # CELL ********************
 
 def sfxb_spark_schema(spec, extra=()):
@@ -488,12 +423,6 @@ def sfxb_spark_schema(spec, extra=()):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
-
-# MARKDOWN ********************
-
-# ### sfxb_ingest
-# run(또는 batch) 단위 불변 Delta 저장 함수 정의입니다. 저장 → readback → COMPLETE 표시 순서입니다.
-
 
 # CELL ********************
 
@@ -657,7 +586,7 @@ print("PASS: V10 Bronze COMPLETE", sum(bronze_result["row_counts"].values()), "r
 try:
     notebookutils.notebook.exit(batch_id)
 except NameError:
-    pass  # 로컬 실행
+    pass
 
 
 # METADATA ********************
